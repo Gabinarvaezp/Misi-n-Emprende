@@ -281,10 +281,10 @@ const FUERA = ["decl","nq"];
 const MOTIVOS = ["Ya hay muchos de la misma categoría (postres / alimentos)","El producto no es diferenciador","No tiene productos listos para exhibir","Trabaja bajo pedido","Sin persona de apoyo para el stand","No cumple lineamientos de SST","Otro motivo"];
 const esPostre=d=>d.food&&/postre|pastel|repost|cheesecake|torta|dulce|chocolat|bomb[oó]n|cuchareable|brownie|galleta|merengu|helad/i.test((d.desc||"")+" "+d.emp);
 const DEF = {
- subj:"Feria de Emprendimiento TP 2026 | {emprendimiento} fue preseleccionado",
+ subj:"Feria de Emprendimiento TP 2026 | {emprendimiento} fue seleccionado",
  mail:`Hola {nombre},
 
-¡Felicitaciones! Tu emprendimiento {emprendimiento} fue preseleccionado para participar en la Feria de Emprendimiento TP 2026 | Misión Emprende. Este año la feria será diferente: se realizará únicamente en tu site, {site}. {fechas}
+¡Felicitaciones! Tu emprendimiento {emprendimiento} fue seleccionado para participar en la Feria de Emprendimiento TP 2026 | Misión Emprende. Este año la feria será diferente: se realizará únicamente en tu site, {site}. {fechas}
 
 Estos son los datos que tenemos de tu inscripción:
 {datos}
@@ -294,6 +294,8 @@ Si algún dato no es correcto, déjanos saber respondiendo este correo.
 Para asegurar tu cupo, confírmanos tu participación y completa los datos que nos faltan respondiendo este mismo correo:
 
 {formulario}
+
+{logistica}
 
 Ten en cuenta que es importante contar con stock suficiente para la venta de tus productos durante los días de feria.
 
@@ -337,7 +339,7 @@ Recibimos muchas propuestas para el site {site} y los cupos son limitados, por l
 Valoramos mucho tu esfuerzo y tu talento, y te animamos a seguir creciendo con tu emprendimiento. ¡Esperamos contar contigo en próximas actividades!
 
 Saludos,`};
-const VARS=["nombre","nombre_completo","emprendimiento","site","fechas","datos","formulario","persona_apoyo","alimentos","aviso","plazo","firma","correo"];
+const VARS=["nombre","nombre_completo","emprendimiento","site","fechas","logistica","datos","formulario","persona_apoyo","alimentos","aviso","plazo","firma","correo"];
 const OLD_MAIL_MARK="Adjunto encontrarás un PDF con los datos que tenemos";
 
 /* ---------- state ---------- */
@@ -358,7 +360,8 @@ function R(d){
   return r;
 }
 const setR=(id,k,v)=>{S.r[id][k]=v;S.r[id].ts=now();save();};
-const C=s=>{S.c[s]=Object.assign({ts:0,resp:RESP[s],fecha:"",lim:"miércoles 25 de noviembre"},S.c[s]||{});if(S.c[s].subj==="{emprendimiento} fue preseleccionado · Feria de Emprendimiento TP 2026")S.c[s].subj=DEF.subj;if(S.c[s].mail&&S.c[s].mail.includes("Adjunto encontrarás un PDF con los datos que tenemos"))S.c[s].mail=DEF.mail;if(S.c[s].mail)S.c[s].mail=S.c[s].mail.replace(/Saludos,\s*\{firma\}\s*Emotions & Experiences · TP\s*$/,"Saludos,");if(S.c[s].rmail&&/\{firma\}/.test(S.c[s].rmail))S.c[s].rmail=DEF.rmail;if(S.c[s].mail&&/Recuerda adjuntar la c[ée]dula|\{pedido\}/.test(S.c[s].mail))S.c[s].mail=DEF.mail;if(S.c[s].rmail&&/documentos de la persona/.test(S.c[s].rmail))S.c[s].rmail=DEF.rmail;if(S.c[s].wa&&/con tus datos de inscripción|fue preseleccionado/.test(S.c[s].wa))S.c[s].wa=DEF.wa;if(S.c[s].wa)S.c[s].wa=S.c[s].wa.replace("Ten en cuenta que debes contar con una persona de apoyo para tu stand","Además, es necesario que tengas una persona de apoyo para tu stand");if(S.c[s].wa&&/portafolio/.test(S.c[s].wa)&&!/stock suficiente/.test(S.c[s].wa))S.c[s].wa=/Además, es necesario que tengas una persona de apoyo/.test(S.c[s].wa)?S.c[s].wa.replace(/\n*(Además, es necesario que tengas una persona de apoyo)/,"\n\nRecuerda que debes contar con stock suficiente de los productos de tu portafolio para la venta durante los días de feria.\n\n$1"):S.c[s].wa.replace(/\n*(¡Muchas gracias!)/,"\n\nRecuerda que debes contar con stock suficiente de los productos de tu portafolio para la venta durante los días de feria.\n\n$1");if(S.c[s].wa&&/portafolio/.test(S.c[s].wa)&&!/persona de apoyo/.test(S.c[s].wa))S.c[s].wa=S.c[s].wa.replace(/\n*(¡Muchas gracias!)/,"\n\nAdemás, es necesario que tengas una persona de apoyo para tu stand: en caso de que la feria se realice mientras estás en tu jornada laboral, esa persona será quien lo atienda.\n\n$1");if(S.c[s].mail&&!/stock suficiente/.test(S.c[s].mail))S.c[s].mail=S.c[s].mail.replace(/\n*(¿Y si la feria coincide)/,"\n\nTen en cuenta que es importante contar con stock suficiente para la venta de tus productos durante los días de feria.\n\n$1");if(S.c[s].mail&&!/\{aviso\}/.test(S.c[s].mail))S.c[s].mail=S.c[s].mail.replace("{alimentos}","{alimentos}{aviso}");Object.keys(DEF).forEach(k=>{if(S.c[s][k]==null)S.c[s][k]=DEF[k];});return S.c[s];};
+const FECHA_SITE={"G8":"el jueves 17 y el viernes 18 de diciembre en G8 Connecta (Av. Calle 26 # 92-32)"};
+const C=s=>{S.c[s]=Object.assign({ts:0,resp:RESP[s],fecha:"",lim:"miércoles 25 de noviembre"},S.c[s]||{});if(!S.c[s].fecha&&FECHA_SITE[s]&&!S.c[s].fechaMan)S.c[s].fecha=FECHA_SITE[s];["subj","mail"].forEach(k=>{if(S.c[s][k])S.c[s][k]=S.c[s][k].replace("fue preseleccionado","fue seleccionado");});if(S.c[s].mail&&!/\{logistica\}/.test(S.c[s].mail))S.c[s].mail=/\n*¿Y si la feria coincide/.test(S.c[s].mail)?S.c[s].mail.replace(/\n*(Ten en cuenta que es importante contar con stock|¿Y si la feria coincide)/,"\n\n{logistica}\n\n$1"):S.c[s].mail.replace("{alimentos}","\n{logistica}\n{alimentos}");if(S.c[s].subj==="{emprendimiento} fue preseleccionado · Feria de Emprendimiento TP 2026")S.c[s].subj=DEF.subj;if(S.c[s].mail&&S.c[s].mail.includes("Adjunto encontrarás un PDF con los datos que tenemos"))S.c[s].mail=DEF.mail;if(S.c[s].mail)S.c[s].mail=S.c[s].mail.replace(/Saludos,\s*\{firma\}\s*Emotions & Experiences · TP\s*$/,"Saludos,");if(S.c[s].rmail&&/\{firma\}/.test(S.c[s].rmail))S.c[s].rmail=DEF.rmail;if(S.c[s].mail&&/Recuerda adjuntar la c[ée]dula|\{pedido\}/.test(S.c[s].mail))S.c[s].mail=DEF.mail;if(S.c[s].rmail&&/documentos de la persona/.test(S.c[s].rmail))S.c[s].rmail=DEF.rmail;if(S.c[s].wa&&/con tus datos de inscripción|fue preseleccionado/.test(S.c[s].wa))S.c[s].wa=DEF.wa;if(S.c[s].wa)S.c[s].wa=S.c[s].wa.replace("Ten en cuenta que debes contar con una persona de apoyo para tu stand","Además, es necesario que tengas una persona de apoyo para tu stand");if(S.c[s].wa&&/portafolio/.test(S.c[s].wa)&&!/stock suficiente/.test(S.c[s].wa))S.c[s].wa=/Además, es necesario que tengas una persona de apoyo/.test(S.c[s].wa)?S.c[s].wa.replace(/\n*(Además, es necesario que tengas una persona de apoyo)/,"\n\nRecuerda que debes contar con stock suficiente de los productos de tu portafolio para la venta durante los días de feria.\n\n$1"):S.c[s].wa.replace(/\n*(¡Muchas gracias!)/,"\n\nRecuerda que debes contar con stock suficiente de los productos de tu portafolio para la venta durante los días de feria.\n\n$1");if(S.c[s].wa&&/portafolio/.test(S.c[s].wa)&&!/persona de apoyo/.test(S.c[s].wa))S.c[s].wa=S.c[s].wa.replace(/\n*(¡Muchas gracias!)/,"\n\nAdemás, es necesario que tengas una persona de apoyo para tu stand: en caso de que la feria se realice mientras estás en tu jornada laboral, esa persona será quien lo atienda.\n\n$1");if(S.c[s].mail&&!/stock suficiente/.test(S.c[s].mail))S.c[s].mail=S.c[s].mail.replace(/\n*(¿Y si la feria coincide)/,"\n\nTen en cuenta que es importante contar con stock suficiente para la venta de tus productos durante los días de feria.\n\n$1");if(S.c[s].mail&&!/\{aviso\}/.test(S.c[s].mail))S.c[s].mail=S.c[s].mail.replace("{alimentos}","{alimentos}{aviso}");Object.keys(DEF).forEach(k=>{if(S.c[s][k]==null)S.c[s][k]=DEF[k];});return S.c[s];};
 const setC=(s,k,v)=>{C(s)[k]=v;S.c[s].ts=now();save();};
 const setG=(k,v)=>{S.g[k]=v;S.g.ts=now();save();};
 const ORDER={A:0,B:1,C:2,D:3,E:4,X:5};
@@ -411,7 +414,8 @@ const mailerName=()=>({gmail:"Gmail",outlook:"Outlook",app:"tu correo"}[mailer()
 function vars(d){
   const c=C(d.site), r=R(d), ap=r.apoyo.trim(), f=c.fecha.trim();
   return {nombre:d.primer,nombre_completo:d.nombre,emprendimiento:nice(d.emp),site:d.site,
-    fechas:f?`Las fechas son ${f}.`:"La feria se realizará en las primeras semanas de diciembre, probablemente durante 1 o 2 días, y nosotros te enviaremos la fecha exacta.",
+    logistica:"Para la feria te daremos una mesa. Te pedimos traer un mantel para decorarla con la identidad de tu emprendimiento.\n\nPara autorizar el ingreso de la persona que te apoyará en el stand, por favor envíanos respondiendo este correo:\n- Cédula escaneada (PDF o foto legible)\n- Certificado de afiliación a la EPS",
+    fechas:f?`Será ${f}.`:"La feria se realizará en las primeras semanas de diciembre, probablemente durante 1 o 2 días, y nosotros te enviaremos la fecha exacta.",
     confirmacion:ap?`Queremos confirmar tu asistencia y la de ${ap}, quien atenderá tu stand.`:`Queremos confirmar tu asistencia y saber quién atenderá tu stand, ya que en el formulario no registraste a una persona de apoyo.`,
     persona_apoyo:ap||"la persona que elijas",plazo:c.lim.trim(),firma:c.resp.trim(),correo:d.email,
     pedido:pedido(d).map((x,i)=>`${i+1}. ${x}`).join("\n"),
@@ -761,7 +765,7 @@ $("tplBtn").onclick=()=>{
    <div class="df"><button class="btn" id="treset">Restaurar original</button><button class="btn" id="tall">Usar en los 3 sites</button><button class="btn wine" id="tok">Listo</button></div>`);
   const pv=()=>{const d=lists(site).sel[0]||lists(site).all[0];$("pvn").textContent="· "+nice(d.emp);$("tprev").value=subj(d)+"\n\n"+fill(C(site).mail,vars(d));};
   pv();
-  ["fecha","lim","resp","subj","mail","wa","rwa","rmail","nsubj","nmail"].forEach(k=>{const el=$("t_"+k);el.oninput=e=>{setC(site,k,e.target.value);pv();};el.onfocus=()=>last=el;});
+  ["fecha","lim","resp","subj","mail","wa","rwa","rmail","nsubj","nmail"].forEach(k=>{const el=$("t_"+k);el.oninput=e=>{if(k==="fecha")setC(site,"fechaMan",true);setC(site,k,e.target.value);pv();};el.onfocus=()=>last=el;});
   $("dr").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const el=last||$("t_mail");const s=el.selectionStart??el.value.length;el.value=el.value.slice(0,s)+`{${b.dataset.v}}`+el.value.slice(el.selectionEnd??s);el.focus();el.dispatchEvent(new Event("input"));});
   $("treset").onclick=()=>{Object.keys(DEF).forEach(k=>{setC(site,k,DEF[k]);const el=$("t_"+k);if(el)el.value=DEF[k];});pv();toast("Plantilla restaurada");};
   $("tall").onclick=()=>{SITES.forEach(s=>{if(s!==site)Object.keys(DEF).forEach(k=>setC(s,k,C(site)[k]));});toast("Aplicada a G8, Torre C y BTS 0");};
