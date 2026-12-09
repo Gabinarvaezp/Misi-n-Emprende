@@ -400,6 +400,7 @@ function compose(to,s,b){
   return `mailto:${to}?subject=${encodeURIComponent(s)}${b?`&body=${encodeURIComponent(b)}`:""}`;
 }
 const tgt=()=>mailer()!=="app"?'target="_blank" rel="noopener"':'';
+const remURL=d=>compose(d.email,"Re: "+subj(d),fill(C(d.site).rmail,vars(d)));
 function threadURL(d){
   const m=mailer();
   if(m==="gmail") return `https://mail.google.com/mail/${ML.acc?`?authuser=${encodeURIComponent(ML.acc)}`:"u/0/"}#search/${encodeURIComponent(`from:${d.email} OR to:${d.email}`)}`;
@@ -578,7 +579,7 @@ function render(){
   $("list").innerHTML=falta+(L.length||huecos?L.map((d,i)=>row(d,off+i+1,tab==="more")).join("")+huecos:`<div class="empty">Sin emprendimientos.</div>`);
   $("list").querySelectorAll("[data-addslot]").forEach(b=>b.onclick=e=>{e.stopPropagation();openAdd();});
   $("list").querySelectorAll(".row").forEach(el=>el.onclick=e=>{if(e.target.closest("a,button,select"))return;openRow(+el.dataset.id);});
-  $("list").querySelectorAll("[data-rem]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rem);copyText(fill(C(d.site).rmail,vars(d)));if(R(d).st==="env")setR(d.id,"st","nores");toast("Recordatorio copiado · en la conversación toca Responder y pega con Ctrl+V",7000);setTimeout(render,50);}));
+  $("list").querySelectorAll("[data-rem]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rem);if(R(d).st==="env")setR(d.id,"st","nores");toast("Se abrió el recordatorio ya escrito · revísalo y toca Enviar",6000);setTimeout(render,50);}));
   $("list").querySelectorAll("[data-send]").forEach(a=>a.addEventListener("click",()=>sendMail(DATA.find(x=>x.id==a.dataset.send))));
   $("list").querySelectorAll("[data-wa]").forEach(a=>a.addEventListener("click",()=>askSent(DATA.find(x=>x.id==a.dataset.wa),"wa")));
   $("list").querySelectorAll("[data-nq]").forEach(b=>b.onclick=()=>discard(DATA.find(x=>x.id===+b.dataset.nq)));
@@ -595,7 +596,7 @@ function row(d,n,why){
    <div class="ap ${ap?"":"no"}"><small>Atiende el stand</small><div>${ap?esc(ap):"Falta persona de apoyo"}</div></div>
    <div class="st">${stSel(d)}</div>
    <div class="acts">
-     ${!mailSent(r)||!threadURL(d)?`<a class="btn wine" href="${compose(d.email,subj(d),mailText(d))}" ${tgt()} data-send="${d.id}">${IC.mail}Enviar correo</a>`:["env","nores"].includes(r.st)?`<a class="btn wine" href="${threadURL(d)}" target="_blank" rel="noopener" data-rem="${d.id}" title="Copia el recordatorio y abre la conversación">${IC.bell}Recordar por correo</a>`:`<a class="btn" href="${threadURL(d)}" target="_blank" rel="noopener" title="Abre la conversación con este emprendimiento">${IC.mail}Ver conversación</a>`}
+     ${!mailSent(r)||!threadURL(d)?`<a class="btn wine" href="${compose(d.email,subj(d),mailText(d))}" ${tgt()} data-send="${d.id}">${IC.mail}Enviar correo</a>`:["env","nores"].includes(r.st)?`<a class="btn wine" href="${remURL(d)}" ${tgt()} data-rem="${d.id}" title="Abre el recordatorio ya escrito para enviarlo">${IC.bell}Recordar por correo</a>`:`<a class="btn" href="${threadURL(d)}" target="_blank" rel="noopener" title="Abre la conversación con este emprendimiento">${IC.mail}Ver conversación</a>`}
      <a class="ic wa ${r.sent?"done":""}" href="${waURL(d,waText(d))}" target="_blank" rel="noopener" data-wa="${d.id}" title="Pedir portafolio por WhatsApp">${IC.wa}</a>
      ${!why&&!FUERA.includes(r.st)?`<button class="ic nq" data-nq="${d.id}" title="No quedó · sacarlo de los seleccionados">${IC.x}</button>`:FUERA.includes(r.st)?`${r.st==="nq"&&!r.nosel?`<button class="ic" data-nosel="${d.id}" title="Enviar correo de no selección">${IC.mail}</button>`:""}<button class="ic" data-back="${d.id}" title="Volver a tenerlo en cuenta">↺</button>`:""}
    </div></div>`;
@@ -618,7 +619,7 @@ function openRow(id){
      <div class="blk"><h4>¿No ha respondido?</h4><div class="rem">
        <a class="btn" id="rwa" target="_blank" rel="noopener">${IC.wa}Recordar por WhatsApp</a>
        <a class="btn" id="rmail" target="_blank" rel="noopener">${IC.bell}Recordar por correo</a></div>
-       <div class="note" style="margin-top:8px">El recordatorio por correo se responde dentro de la misma conversación: se copia el texto, se abre el hilo con este emprendimiento y solo tocas Responder y pegas.</div></div>`:""}
+       <div class="note" style="margin-top:8px">El recordatorio se abre ya escrito, con el mismo asunto del primer correo, para que quede en la misma conversación.</div></div>`:""}
      <div class="blk"><h4>Respuesta del colaborador <button id="paste1">Pegar respuesta del correo</button></h4>
        <div class="fl" style="margin-bottom:10px"><label>¿Tendrá productos listos para exhibir?</label><input data-f="stock" value="${esc(r.stock||"")}" placeholder="Por confirmar"></div>
        <div class="g2"><div class="fl"><label>Campaña</label><input data-f="camp" value="${esc(r.camp)}"></div><div class="fl"><label>Horario laboral</label><input data-f="hor" value="${esc(r.hor)}"></div></div></div>
@@ -635,7 +636,7 @@ function openRow(id){
    <div class="df"><a class="btn" id="dwa" target="_blank" rel="noopener">${IC.wa}Pedir portafolio</a>${!mailSent(r)||!threadURL(d)?`<a class="btn wine" id="dsend" ${tgt()}>${IC.mail}Enviar correo</a>`:`<a class="btn wine" id="dthread" href="${threadURL(d)}" target="_blank" rel="noopener">${IC.mail}Ver conversación</a>`}</div>`);
   const ref=()=>{const c=C(d.site),v=vars(d);
     if($("dsend"))$("dsend").href=compose(d.email,subj(d),mailText(d));$("dwa").href=waURL(d,waText(d));
-    if($("rwa")){$("rwa").href=waURL(d,fill(c.rwa,v));$("rmail").href=threadURL(d)||compose(d.email,subj(d),fill(c.rmail,v));}};
+    if($("rwa")){$("rwa").href=waURL(d,fill(c.rwa,v));$("rmail").href=remURL(d);}};
   ref();
   $("dr").querySelector("select[data-st]").onchange=e=>setR(id,"st",e.target.value);
   $("paste1").onclick=()=>openPaste(id);
@@ -652,8 +653,8 @@ function openRow(id){
   if($("delman"))$("delman").onclick=()=>{if($("delman").dataset.ok){confirmDel(id);}else{$("delman").dataset.ok=1;$("delman").textContent="Toca otra vez para confirmar";}};
   $("dwa").onclick=()=>askSent(d,"wa");
   if($("rwa"))$("rwa").onclick=()=>{if(R(d).st==="env")setR(id,"st","nores");toast("Recordatorio listo");};
-  if($("rmail"))$("rmail").onclick=()=>{copyText(fill(C(d.site).rmail,vars(d)));if(R(d).st==="env")setR(id,"st","nores");
-    toast(threadURL(d)?"Recordatorio copiado · abre la conversación, toca Responder y pega con Ctrl+V":"Recordatorio listo",6000);};
+  if($("rmail"))$("rmail").onclick=()=>{if(R(d).st==="env")setR(id,"st","nores");
+    toast("Se abrió el recordatorio ya escrito · revísalo y toca Enviar",6000);};
 }
 
 /* ---------- agregar emprendimiento ---------- */
