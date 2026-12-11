@@ -424,6 +424,7 @@ function compose(to,s,b){
 }
 const tgt=()=>mailer()!=="app"?'target="_blank" rel="noopener"':'';
 const avisoURL=d=>compose(d.email,"Re: "+subj(d),fill(C(d.site).cmail,vars(d)));
+function askFlag(d,what,key){const q=$("ask");q.innerHTML=`<span>¿Enviaste ${what} a <b>${esc(nice(d.emp))}</b>?</span><button class="btn wine" id="askY">Sí, lo envié</button><button class="btn" id="askN">No</button>`;q.classList.add("on");$("askY").onclick=()=>{q.classList.remove("on");setR(d.id,key,true);if(R(d).st==="env")setR(d.id,"st","nores");render();if($("dr").classList.contains("on"))openRow(d.id);toast("Quedó registrado");};$("askN").onclick=()=>q.classList.remove("on");}
 function askAviso(d){const q=$("ask");q.innerHTML=`<span>¿Enviaste el aviso de segunda confirmación a <b>${esc(nice(d.emp))}</b>?</span><button class="btn wine" id="askY">Sí, lo envié</button><button class="btn" id="askN">No</button>`;q.classList.add("on");$("askY").onclick=()=>{q.classList.remove("on");setR(d.id,"aviso2",true);render();toast("Marcado como aviso enviado");};$("askN").onclick=()=>q.classList.remove("on");}
 const remURL=d=>compose(d.email,"Re: "+subj(d),fill(C(d.site).rmail,vars(d)));
 function threadURL(d){
@@ -604,10 +605,10 @@ function render(){
   $("list").innerHTML=falta+(L.length||huecos?L.map((d,i)=>row(d,off+i+1,tab==="more")).join("")+huecos:`<div class="empty">Sin emprendimientos.</div>`);
   $("list").querySelectorAll("[data-addslot]").forEach(b=>b.onclick=e=>{e.stopPropagation();openAdd();});
   $("list").querySelectorAll(".row").forEach(el=>el.onclick=e=>{if(e.target.closest("a,button,select"))return;openRow(+el.dataset.id);});
-  $("list").querySelectorAll("[data-rem]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rem);if(R(d).st==="env")setR(d.id,"st","nores");toast("Se abrió el recordatorio ya escrito · revísalo y toca Enviar",6000);setTimeout(render,50);}));
+  $("list").querySelectorAll("[data-rem]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rem);setTimeout(()=>askFlag(d,"el recordatorio por correo","rmail2"),300);}));
   $("list").querySelectorAll("[data-send]").forEach(a=>a.addEventListener("click",()=>sendMail(DATA.find(x=>x.id==a.dataset.send))));
   $("list").querySelectorAll("[data-aviso],[data-awa]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==(el.dataset.aviso||el.dataset.awa));setTimeout(()=>askAviso(d),300);}));
-  $("list").querySelectorAll("[data-rwa]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rwa);if(R(d).st==="env")setR(d.id,"st","nores");toast("Se abrió WhatsApp con el recordatorio · revísalo y envía",6000);setTimeout(render,50);}));
+  $("list").querySelectorAll("[data-rwa]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rwa);setTimeout(()=>askFlag(d,"el recordatorio por WhatsApp","rwa2"),300);}));
   $("list").querySelectorAll("[data-wa]").forEach(a=>a.addEventListener("click",()=>askSent(DATA.find(x=>x.id==a.dataset.wa),"wa")));
   $("list").querySelectorAll("[data-nq]").forEach(b=>b.onclick=()=>discard(DATA.find(x=>x.id===+b.dataset.nq)));
   $("list").querySelectorAll("[data-nosel]").forEach(b=>b.onclick=e=>{e.stopPropagation();noselMail(DATA.find(x=>x.id===+b.dataset.nosel));});
@@ -624,7 +625,7 @@ function row(d,n,why){
    <div class="st">${stSel(d)}</div>
    <div class="acts">
      ${!mailSent(r)||!threadURL(d)?`<a class="btn wine" href="${compose(d.email,subj(d),mailText(d))}" ${tgt()} data-send="${d.id}">${IC.mail}Enviar correo</a>`:["env","nores"].includes(r.st)?`<a class="btn wine" href="${remURL(d)}" ${tgt()} data-rem="${d.id}" title="Abre el recordatorio ya escrito para enviarlo">${IC.bell}Recordar por correo</a>`:r.st==="conf"&&!r.aviso2?`<a class="btn wine" href="${avisoURL(d)}" ${tgt()} data-aviso="${d.id}" title="Avisar que falta la segunda confirmación">${IC.bell}Enviar aviso</a>`:`<a class="btn" href="${threadURL(d)}" target="_blank" rel="noopener" title="Abre la conversación con este emprendimiento">${IC.mail}Ver conversación</a>`}
-     ${r.st==="conf"?`<a class="ic wa ${r.aviso2?"done":""}" href="${waURL(d,fill(C(d.site).cwa,vars(d)))}" target="_blank" rel="noopener" data-awa="${d.id}" title="Aviso de segunda confirmación por WhatsApp">${IC.wa}</a>`:mailSent(r)&&["env","nores"].includes(r.st)?`<a class="ic wa" href="${waURL(d,fill(C(d.site).rwa,vars(d)))}" target="_blank" rel="noopener" data-rwa="${d.id}" title="Recordar por WhatsApp">${IC.wa}</a>`:`<a class="ic wa ${r.sent?"done":""}" href="${waURL(d,waText(d))}" target="_blank" rel="noopener" data-wa="${d.id}" title="Pedir portafolio por WhatsApp">${IC.wa}</a>`}
+     ${r.st==="conf"?`<a class="ic wa ${r.aviso2?"done":""}" href="${waURL(d,fill(C(d.site).cwa,vars(d)))}" target="_blank" rel="noopener" data-awa="${d.id}" title="Aviso de segunda confirmación por WhatsApp">${IC.wa}</a>`:mailSent(r)&&["env","nores"].includes(r.st)?`<a class="ic wa ${r.rwa2?"done":""}" href="${waURL(d,fill(C(d.site).rwa,vars(d)))}" target="_blank" rel="noopener" data-rwa="${d.id}" title="Recordar por WhatsApp">${IC.wa}</a>`:`<a class="ic wa ${r.sent?"done":""}" href="${waURL(d,waText(d))}" target="_blank" rel="noopener" data-wa="${d.id}" title="Pedir portafolio por WhatsApp">${IC.wa}</a>`}
      ${!why&&!FUERA.includes(r.st)?`<button class="ic nq" data-nq="${d.id}" title="No quedó · sacarlo de los seleccionados">${IC.x}</button>`:FUERA.includes(r.st)?`${r.st==="nq"&&!r.nosel?`<button class="ic" data-nosel="${d.id}" title="Enviar correo de no selección">${IC.mail}</button>`:""}<button class="ic" data-back="${d.id}" title="Volver a tenerlo en cuenta">↺</button>`:""}
    </div></div>`;
 }
@@ -642,7 +643,7 @@ function openRow(id){
        <p>${esc(d.desc?d.desc.charAt(0).toUpperCase()+d.desc.slice(1):"Sin descripción.")}</p>
        ${d.nota?`<div class="nota">${esc(d.nota)}</div>`:""}<div class="meta-l">${esc(d.sub)}${d.redtxt?` · ${esc(d.redtxt)}`:" · Sin redes registradas"}</div></div>
      <div class="blk"><h4>Estado</h4>${stSel(d,"big")}
-       <div class="sent-l">WhatsApp: <b>${r.sent?"enviado":"no enviado"}</b>${r.sent?` · <button class="lk" id="unwa">desmarcar</button>`:""} &nbsp;·&nbsp; Correo: <b>${mailSent(r)?"enviado":"no enviado"}</b>${mailSent(r)?` · <button class="lk" id="unmail">desmarcar</button>`:""}</div></div>${mailSent(r)&&["env","nores"].includes(r.st)?`
+       <div class="sent-l">WhatsApp: <b>${r.sent?"enviado":"no enviado"}</b>${r.sent?` · <button class="lk" id="unwa">desmarcar</button>`:""} &nbsp;·&nbsp; Correo: <b>${mailSent(r)?"enviado":"no enviado"}</b>${mailSent(r)?` · <button class="lk" id="unmail">desmarcar</button>`:""}${r.rwa2||r.rmail2?` &nbsp;·&nbsp; Recordatorio: <b>${[r.rwa2?"WhatsApp":"",r.rmail2?"correo":""].filter(Boolean).join(" y ")}</b>`:""}${r.aviso2?` &nbsp;·&nbsp; Aviso 2ª confirmación: <b>enviado</b>`:""}</div></div>${mailSent(r)&&["env","nores"].includes(r.st)?`
      <div class="blk"><h4>¿No ha respondido?</h4><div class="rem">
        <a class="btn" id="rwa" target="_blank" rel="noopener">${IC.wa}Recordar por WhatsApp</a>
        <a class="btn" id="rmail" target="_blank" rel="noopener">${IC.bell}Recordar por correo</a></div>
@@ -679,9 +680,8 @@ function openRow(id){
   if($("dback"))$("dback").onclick=()=>{setR(id,"st","pend");close();toast("Lo volviste a tener en cuenta");};
   if($("delman"))$("delman").onclick=()=>{if($("delman").dataset.ok){confirmDel(id);}else{$("delman").dataset.ok=1;$("delman").textContent="Toca otra vez para confirmar";}};
   $("dwa").onclick=()=>askSent(d,"wa");
-  if($("rwa"))$("rwa").onclick=()=>{if(R(d).st==="env")setR(id,"st","nores");toast("Recordatorio listo");};
-  if($("rmail"))$("rmail").onclick=()=>{if(R(d).st==="env")setR(id,"st","nores");
-    toast("Se abrió el recordatorio ya escrito · revísalo y toca Enviar",6000);};
+  if($("rwa"))$("rwa").onclick=()=>{setTimeout(()=>askFlag(d,"el recordatorio por WhatsApp","rwa2"),300);};
+  if($("rmail"))$("rmail").onclick=()=>{setTimeout(()=>askFlag(d,"el recordatorio por correo","rmail2"),300);};
 }
 
 /* ---------- agregar emprendimiento ---------- */
@@ -886,9 +886,9 @@ $("addBtn").onclick=openAdd;
 let syncT=null, syncing=false;
 function setSync(cls,txt){const b=$("syncBtn");b.className="sync "+cls;$("syncTxt").textContent=txt;}
 function table(){
-  const H=["Site","#","Emprendimiento","Colaborador","Celular","Correo","Categoría","Nota","Productos para exhibir","Campaña","Horario","Acompañante (atiende el stand)","Celular acompañante","Parentesco","Correcciones","Estado","WhatsApp enviado","Correo enviado","ID","Motivo descarte","Correo de no selección"];
+  const H=["Site","#","Emprendimiento","Colaborador","Celular","Correo","Categoría","Nota","Productos para exhibir","Campaña","Horario","Acompañante (atiende el stand)","Celular acompañante","Parentesco","Correcciones","Estado","WhatsApp enviado","Correo enviado","ID","Motivo descarte","Correo de no selección","Recordatorio enviado","Aviso segunda confirmación"];
   const rows=[H];
-  SITES.forEach(s=>{const {sel,more}=lists(s);sel.concat(more).forEach((d,i)=>{const r=R(d);rows.push([s,i+1,nice(d.emp),d.nombre,d.tel,d.email,d.sub,d.nota||"",r.stock||"",r.camp,r.hor,r.apoyo,r.atel,r.paren,r.corr,ST[r.st],r.sent?"Sí":"",mailSent(r)?"Sí":"",String(d.id),r.st==="nq"?motivoTxt(r):"",r.nosel?"Enviado":""]);});});
+  SITES.forEach(s=>{const {sel,more}=lists(s);sel.concat(more).forEach((d,i)=>{const r=R(d);rows.push([s,i+1,nice(d.emp),d.nombre,d.tel,d.email,d.sub,d.nota||"",r.stock||"",r.camp,r.hor,r.apoyo,r.atel,r.paren,r.corr,ST[r.st],r.sent?"Sí":"",mailSent(r)?"Sí":"",String(d.id),r.st==="nq"?motivoTxt(r):"",r.nosel?"Enviado":"",[r.rwa2?"WhatsApp":"",r.rmail2?"Correo":""].filter(Boolean).join(" y "),r.aviso2?"Enviado":""]);});});
   return rows;
 }
 function merge(resp){
