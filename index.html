@@ -337,6 +337,24 @@ Te agradecemos muchísimo que nos confirmes lo antes posible respondiendo este c
 ¡Nos encantaría contar contigo y hacer de esta feria un espacio increíble! 💛
 
 ¡Muchas gracias por tu apoyo y compromiso!`,
+ cmail:`Hola {nombre}, ¿cómo vas?
+
+¡Muchas gracias por confirmar tu participación con {emprendimiento} en la Feria de Emprendimiento TP 2026 | Misión Emprende!
+
+Queremos contarte que todavía estamos completando el aforo necesario para realizar la feria. Por eso te pedimos que estés muy pendiente: te enviaremos una segunda confirmación cuando tengamos el número de participantes requerido.
+
+Mientras tanto, puedes ir preparando tus productos, pero te recomendamos no hacer gastos grandes hasta recibir nuestra confirmación final.
+
+¡Gracias por tu paciencia y compromiso! 💛`,
+ cwa:`Hola {nombre}, ¿cómo vas? Te escribe {firma}, de Emotions & Experiences de TP.
+
+¡Muchas gracias por confirmar tu participación con *{emprendimiento}* en la Feria de Emprendimiento TP 2026!
+
+Queremos contarte que todavía estamos completando el aforo necesario para realizar la feria. Por eso te pedimos que estés muy pendiente: te enviaremos una segunda confirmación cuando tengamos el número de participantes requerido.
+
+Mientras tanto, puedes ir preparando tus productos, pero te recomendamos no hacer gastos grandes hasta recibir nuestra confirmación final.
+
+¡Gracias por tu paciencia y compromiso! 💛`,
  nsubj:"Feria de Emprendimiento TP 2026 | Gracias por tu inscripción",
  nmail:`Hola {nombre},
 
@@ -405,6 +423,8 @@ function compose(to,s,b){
   return `mailto:${to}?subject=${encodeURIComponent(s)}${b?`&body=${encodeURIComponent(b)}`:""}`;
 }
 const tgt=()=>mailer()!=="app"?'target="_blank" rel="noopener"':'';
+const avisoURL=d=>compose(d.email,"Re: "+subj(d),fill(C(d.site).cmail,vars(d)));
+function askAviso(d){const q=$("ask");q.innerHTML=`<span>¿Enviaste el aviso de segunda confirmación a <b>${esc(nice(d.emp))}</b>?</span><button class="btn wine" id="askY">Sí, lo envié</button><button class="btn" id="askN">No</button>`;q.classList.add("on");$("askY").onclick=()=>{q.classList.remove("on");setR(d.id,"aviso2",true);render();toast("Marcado como aviso enviado");};$("askN").onclick=()=>q.classList.remove("on");}
 const remURL=d=>compose(d.email,"Re: "+subj(d),fill(C(d.site).rmail,vars(d)));
 function threadURL(d){
   const m=mailer();
@@ -586,6 +606,7 @@ function render(){
   $("list").querySelectorAll(".row").forEach(el=>el.onclick=e=>{if(e.target.closest("a,button,select"))return;openRow(+el.dataset.id);});
   $("list").querySelectorAll("[data-rem]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rem);if(R(d).st==="env")setR(d.id,"st","nores");toast("Se abrió el recordatorio ya escrito · revísalo y toca Enviar",6000);setTimeout(render,50);}));
   $("list").querySelectorAll("[data-send]").forEach(a=>a.addEventListener("click",()=>sendMail(DATA.find(x=>x.id==a.dataset.send))));
+  $("list").querySelectorAll("[data-aviso],[data-awa]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==(el.dataset.aviso||el.dataset.awa));setTimeout(()=>askAviso(d),300);}));
   $("list").querySelectorAll("[data-rwa]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();const d=DATA.find(x=>x.id==el.dataset.rwa);if(R(d).st==="env")setR(d.id,"st","nores");toast("Se abrió WhatsApp con el recordatorio · revísalo y envía",6000);setTimeout(render,50);}));
   $("list").querySelectorAll("[data-wa]").forEach(a=>a.addEventListener("click",()=>askSent(DATA.find(x=>x.id==a.dataset.wa),"wa")));
   $("list").querySelectorAll("[data-nq]").forEach(b=>b.onclick=()=>discard(DATA.find(x=>x.id===+b.dataset.nq)));
@@ -602,8 +623,8 @@ function row(d,n,why){
    <div class="ap ${ap?"":"no"}"><small>Atiende el stand</small><div>${ap?esc(ap):"Falta persona de apoyo"}</div></div>
    <div class="st">${stSel(d)}</div>
    <div class="acts">
-     ${!mailSent(r)||!threadURL(d)?`<a class="btn wine" href="${compose(d.email,subj(d),mailText(d))}" ${tgt()} data-send="${d.id}">${IC.mail}Enviar correo</a>`:["env","nores"].includes(r.st)?`<a class="btn wine" href="${remURL(d)}" ${tgt()} data-rem="${d.id}" title="Abre el recordatorio ya escrito para enviarlo">${IC.bell}Recordar por correo</a>`:`<a class="btn" href="${threadURL(d)}" target="_blank" rel="noopener" title="Abre la conversación con este emprendimiento">${IC.mail}Ver conversación</a>`}
-     ${mailSent(r)&&["env","nores"].includes(r.st)?`<a class="ic wa" href="${waURL(d,fill(C(d.site).rwa,vars(d)))}" target="_blank" rel="noopener" data-rwa="${d.id}" title="Recordar por WhatsApp">${IC.wa}</a>`:`<a class="ic wa ${r.sent?"done":""}" href="${waURL(d,waText(d))}" target="_blank" rel="noopener" data-wa="${d.id}" title="Pedir portafolio por WhatsApp">${IC.wa}</a>`}
+     ${!mailSent(r)||!threadURL(d)?`<a class="btn wine" href="${compose(d.email,subj(d),mailText(d))}" ${tgt()} data-send="${d.id}">${IC.mail}Enviar correo</a>`:["env","nores"].includes(r.st)?`<a class="btn wine" href="${remURL(d)}" ${tgt()} data-rem="${d.id}" title="Abre el recordatorio ya escrito para enviarlo">${IC.bell}Recordar por correo</a>`:r.st==="conf"&&!r.aviso2?`<a class="btn wine" href="${avisoURL(d)}" ${tgt()} data-aviso="${d.id}" title="Avisar que falta la segunda confirmación">${IC.bell}Enviar aviso</a>`:`<a class="btn" href="${threadURL(d)}" target="_blank" rel="noopener" title="Abre la conversación con este emprendimiento">${IC.mail}Ver conversación</a>`}
+     ${r.st==="conf"?`<a class="ic wa ${r.aviso2?"done":""}" href="${waURL(d,fill(C(d.site).cwa,vars(d)))}" target="_blank" rel="noopener" data-awa="${d.id}" title="Aviso de segunda confirmación por WhatsApp">${IC.wa}</a>`:mailSent(r)&&["env","nores"].includes(r.st)?`<a class="ic wa" href="${waURL(d,fill(C(d.site).rwa,vars(d)))}" target="_blank" rel="noopener" data-rwa="${d.id}" title="Recordar por WhatsApp">${IC.wa}</a>`:`<a class="ic wa ${r.sent?"done":""}" href="${waURL(d,waText(d))}" target="_blank" rel="noopener" data-wa="${d.id}" title="Pedir portafolio por WhatsApp">${IC.wa}</a>`}
      ${!why&&!FUERA.includes(r.st)?`<button class="ic nq" data-nq="${d.id}" title="No quedó · sacarlo de los seleccionados">${IC.x}</button>`:FUERA.includes(r.st)?`${r.st==="nq"&&!r.nosel?`<button class="ic" data-nosel="${d.id}" title="Enviar correo de no selección">${IC.mail}</button>`:""}<button class="ic" data-back="${d.id}" title="Volver a tenerlo en cuenta">↺</button>`:""}
    </div></div>`;
 }
@@ -771,12 +792,13 @@ $("tplBtn").onclick=()=>{
      <div class="blk"><h4>WhatsApp · pedir portafolio</h4><div class="fl"><textarea id="t_wa" rows="8">${esc(c.wa)}</textarea></div></div>
      <div class="blk"><h4>Recordatorio por WhatsApp</h4><div class="fl"><textarea id="t_rwa" rows="7">${esc(c.rwa)}</textarea></div></div>
      <div class="blk"><h4>Correo de no selección</h4><div class="fl"><input id="t_nsubj" value="${esc(c.nsubj)}" style="margin-bottom:8px"><textarea id="t_nmail" rows="9">${esc(c.nmail)}</textarea></div></div>
+     <div class="blk"><h4>Aviso de segunda confirmación (confirmados)</h4><div class="fl"><label>Correo</label><textarea id="t_cmail" rows="8">${esc(c.cmail)}</textarea></div><div class="fl"><label>WhatsApp</label><textarea id="t_cwa" rows="7">${esc(c.cwa)}</textarea></div></div>
      <div class="blk"><h4>Recordatorio por correo</h4><div class="note" style="margin-bottom:8px">Se envía como respuesta dentro de la misma conversación, así que no lleva asunto.</div><div class="fl"><textarea id="t_rmail" rows="9">${esc(c.rmail)}</textarea></div></div>
    </div>
    <div class="df"><button class="btn" id="treset">Restaurar original</button><button class="btn" id="tall">Usar en los 3 sites</button><button class="btn wine" id="tok">Listo</button></div>`);
   const pv=()=>{const d=lists(site).sel[0]||lists(site).all[0];$("pvn").textContent="· "+nice(d.emp);$("tprev").value=subj(d)+"\n\n"+fill(C(site).mail,vars(d));};
   pv();
-  ["fecha","lim","resp","subj","mail","wa","rwa","rmail","nsubj","nmail"].forEach(k=>{const el=$("t_"+k);el.oninput=e=>{if(k==="fecha")setC(site,"fechaMan",true);setC(site,k,e.target.value);pv();};el.onfocus=()=>last=el;});
+  ["fecha","lim","resp","subj","mail","wa","rwa","rmail","cmail","cwa","nsubj","nmail"].forEach(k=>{const el=$("t_"+k);el.oninput=e=>{if(k==="fecha")setC(site,"fechaMan",true);setC(site,k,e.target.value);pv();};el.onfocus=()=>last=el;});
   $("dr").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const el=last||$("t_mail");const s=el.selectionStart??el.value.length;el.value=el.value.slice(0,s)+`{${b.dataset.v}}`+el.value.slice(el.selectionEnd??s);el.focus();el.dispatchEvent(new Event("input"));});
   $("treset").onclick=()=>{Object.keys(DEF).forEach(k=>{setC(site,k,DEF[k]);const el=$("t_"+k);if(el)el.value=DEF[k];});pv();toast("Plantilla restaurada");};
   $("tall").onclick=()=>{SITES.forEach(s=>{if(s!==site)Object.keys(DEF).forEach(k=>setC(s,k,C(site)[k]));});toast("Aplicada a G8, Torre C y BTS 0");};
